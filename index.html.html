@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>පින්බර වෙසක් මංගල්‍යයක් වේවා!</title>
+    
+    <!-- 1. Browser Tab එකේ ලෝගෝව (Favicon) -->
+    <link rel="icon" type="image/png" href="https://files.catbox.moe/llk18k.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.65)), url('https://files.catbox.moe/tjzdik.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* මල් වෙඩි සලකුණු කරන Canvas එක */
+        #fireworksCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* පාවෙන මල් සහ තරු සඳහා පසුබිම */
+        .floating-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .floating-item {
+            position: absolute;
+            bottom: -50px;
+            font-size: 24px;
+            animation: floatUp 8s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Content සාදන ප්‍රධාන කලාපය */
+        .main-content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            width: 100%;
+            align-items: center;
+        }
+
+        /* --- 2. අලුතින් එක්කල Header කලාපය (Logo & School Text) --- */
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            max-width: 95%;
+            width: max-content;
+        }
+
+        /* Logo Styling - ජංගම දුරකථන සඳහා ඇදවීම් නිවැරදි කර ඇත */
+        .header-logo {
+            width: 55px;
+            height: 55px;
+            flex-shrink: 0;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 2px solid #ffcc00;
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.6);
+            animation: shakeLogo 2.5s ease-in-out infinite;
+        }
+
+        .school-text-zone {
+            text-align: left;
+            white-space: nowrap; /* අකුරු කැඩී පහළට යාම වළක්වයි */
+        }
+
+        /* මහා මන්තින්ද විද්‍යාලය Text Loop Effect */
+        .main-school-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            animation: textGlowLoop 4s ease-in-out infinite alternate;
+            white-space: nowrap; /* නම තනි පේළියක තබා ගනී */
+        }
+
+        /* තාක්ෂණවේදය අංශය Text */
+        .sub-school-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #ffcc00;
+            margin-top: 2px;
+            opacity: 0.9;
+        }
+
+        /* --- Animations කලාපය --- */
+        /* වඩාත් සුමටව සහ ඇද නොවන සේ සකසා ඇති ඇනිමේෂන් එක */
+        @keyframes shakeLogo {
+            0%, 80%, 100% { transform: scale(1); }
+            85%, 95% { transform: scale(1.05) rotate(-3deg); }
+            90% { transform: scale(1.05) rotate(3deg); }
+        }
+
+        /* පාට මාරුවෙමින් බැබළෙන (Glow Loop) ඇනිමේෂන් එක */
+        @keyframes textGlowLoop {
+            0% { color: #ffffff; text-shadow: 0 0 5px rgba(255,255,255,0.2); }
+            50% { color: #ffeb3b; text-shadow: 0 0 15px rgba(255, 235, 59, 0.8); }
+            100% { color: #ff9800; text-shadow: 0 0 10px rgba(255, 152, 0, 0.6); }
+        }
+
+        /* iOS Liquid Glass Card එක */
+        .glass-card {
+            margin-top: auto;
+            margin-bottom: auto;
+            padding: 35px 25px;
+            width: 90%;
+            max-width: 460px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 32px 0 rgba(0, 0, 0, 0.35);
+            animation: iosGlowScale 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #ffcc00;
+            text-shadow: 0 0 12px rgba(255, 204, 0, 0.5);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #ffffff;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* පහන සහ බටන් කලාපය */
+        .interaction-zone {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            width: 100%;
+        }
+
+        /* HTML/CSS පහන */
+        .lamp-container {
+            position: relative;
+            width: 100px;
+            height: 85px;
+        }
+
+        .lamp-bowl {
+            width: 100px;
+            height: 48px;
+            background: linear-gradient(#d27d2d, #8b4513);
+            border-radius: 0 0 50px 50px;
+            position: absolute;
+            bottom: 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .flame {
+            width: 22px;
+            height: 38px;
+            background: linear-gradient(to bottom, #ff4500, #ffcc00, transparent);
+            border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+            position: absolute;
+            top: 5px;
+            left: 39px;
+            animation: flicker 0.1s ease-in-out infinite alternate;
+            opacity: 0; 
+            transform-origin: bottom center;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        .flame.lit {
+            opacity: 1;
+            box-shadow: 0 0 35px 20px rgba(255, 165, 0, 0.5);
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(0.95) rotate(-1.5deg); }
+            100% { transform: scale(1.05) rotate(1.5deg); }
+        }
+
+        /* iOS Liquid Glass Button */
+        .play-btn {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 14px 45px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255,255,255,0.2);
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .play-btn.active-glow {
+            background: rgba(255, 204, 0, 0.2);
+            border: 1px solid rgba(255, 204, 0, 0.5);
+            box-shadow: 0 8px 25px rgba(255, 204, 0, 0.35), inset 0 1px 2px rgba(255,255,255,0.4);
+            color: #ffcc00;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.04);
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Creator Badge */
+        .creator-badge {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            pointer-events: none;
+        }
+
+        /* මීඩියා ක්වෙරි මගින් ජංගම දුරකථන තිර සඳහා තවදුරටත් සියුම්ව සකස් කිරීම */
+        @media (max-width: 400px) {
+            .main-school-title {
+                font-size: 1.1rem;
+            }
+            .sub-school-title {
+                font-size: 0.8rem;
+            }
+            .header-logo {
+                width: 48px;
+                height: 48px;
+            }
+        }
+
+        /* පැනලය පැමිණෙන ලස්සන ඇනිමේෂන් එක */
+        @keyframes iosGlowScale {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.93);
+                filter: blur(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="floating-container" id="floatingContainer"></div>
+
+    <div class="main-content">
+        
+        <!-- 3. පිටුවේ ඉහලින්ම දිස්වන අලුත් ලෝගෝ සහ විද්‍යාලයීය නාම පුවරුව -->
+        <div class="header-container">
+            <img src="https://files.catbox.moe/llk18k.png" alt="School Logo" class="header-logo">
+            <div class="school-text-zone">
+                <div class="main-school-title">මහා මන්තින්ද විද්‍යාලය</div>
+                <div class="sub-school-title">තාක්ෂණවේදය අංශය</div>
+            </div>
+        </div>
+        
+        <div class="glass-card">
+            <h1>පින්බර වෙසක් මංගල්‍යයක් වේවා!</h1>
+            <p>ලොව්තුරු බුදු පියාණන්ගේ තෙමඟුල සිහිපත් කරන මේ පින්බර වෙසක් සමය ඔබ සැමට ශාන්තියක්ම වේවා!</p>
+        </div>
+
+        <audio id="vesakMusic" loop>
+            <source src="https://files.catbox.moe/dw0q19.mp3">
+        </audio>
+
+        <div class="interaction-zone">
+            <div class="lamp-container">
+                <div class="flame" id="lampFlame"></div>
+                <div class="lamp-bowl"></div>
+            </div>
+
+            <button class="play-btn" id="actionBtn" onclick="lightLampAndPlay()">පහන දල්වන්න</button>
+            
+            <div class="creator-badge">
+                නිර්මාණය: ඇතිමලේ රාහුල හිමි | | තාක්ෂණවේදය 12
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. පාවෙන මල් සහ තරු සෑදීම ---
+        const items = ['🪷', '✨', '🌸', '✨'];
+        const container = document.getElementById('floatingContainer');
+        
+        function createFloatingItem() {
+            const item = document.createElement('div');
+            item.className = 'floating-item';
+            item.innerText = items[Math.floor(Math.random() * items.length)];
+            item.style.left = Math.random() * 100 + 'vw';
+            item.style.animationDuration = (Math.random() * 4 + 6) + 's'; // 6s - 10s
+            item.style.fontSize = (Math.random() * 15 + 18) + 'px';
+            container.appendChild(item);
+            
+            setTimeout(() => { item.remove(); }, 10000);
+        }
+        setInterval(createFloatingItem, 600);
+
+        // --- 2. මල් වෙඩි (Fireworks) පද්ධතිය ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let fireworksActive = false;
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.radius = Math.random() * 2 + 1;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.015;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 6;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.velocity.y += 0.04; // ගුරුත්වාකර්ෂණය
+                this.alpha -= this.decay;
+            }
+        }
+
+        function createFirework() {
+            if (!fireworksActive) return;
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.6);
+            const colors = ['#ffcc00', '#ff4500', '#ff00ff', '#00ffff', '#ff9900', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            for (let i = 0; i < 40; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+            setTimeout(createFirework, Math.random() * 600 + 400);
+        }
+
+        function animateFireworks() {
+            requestAnimationFrame(animateFireworks);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((particle, index) => {
+                if (particle.alpha <= 0) {
+                    particles.splice(index, 1);
+                } else {
+                    particle.update();
+                    particle.draw();
+                }
+            });
+        }
+        animateFireworks();
+
+        // --- 3. බටන් එකේ ක්‍රියාකාරීත්වය ---
+        function lightLampAndPlay() {
+            var music = document.getElementById("vesakMusic");
+            var flame = document.getElementById("lampFlame");
+            var button = document.getElementById("actionBtn");
+
+            if (music.paused) {
+                // ප්ලේ කිරීම
+                music.play().catch(function(e) { console.log(e); });
+                flame.classList.add("lit");
+                button.classList.add("active-glow");
+                button.innerHTML = "නිවා දමන්න";
+                
+                // මල් වෙඩි පණගැන්වීම
+                fireworksActive = true;
+                createFirework();
+            } else {
+                // නවැත්වීම
+                music.pause();
+                flame.classList.remove("lit");
+                button.classList.remove("active-glow");
+                button.innerHTML = "පහන දල්වන්න";
+                
+                // මල් වෙඩි නැවැත්වීම
+                fireworksActive = false;
+                particles = [];
+            }
+        }
+    </script>
+</body>
+</html>
